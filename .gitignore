@@ -1,0 +1,10 @@
+agents/*/executions/out/
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+.aws/credentials

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Node.js is the only runtime.
+set -eu
+base=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$base"
+cmd=${1:-}
+if [ -z "$cmd" ]; then
+  echo "Use fetch, validate, serve, or explain." >&2
+  exit 2
+fi
+shift
+if ! command -v node >/dev/null 2>&1; then
+  echo "Install Node.js, then run this again." >&2
+  exit 1
+fi
+exec node executions/node/saa.mjs "$cmd" "$@"

@@ -1,0 +1,70 @@
+# Quiz JSON
+
+Write `executions/out/quiz.json` in this shape. Field names are exact.
+
+```json
+{
+  "exam": "SAA-C03",
+  "guide_version": "1.1",
+  "topic": "the user topic",
+  "difficulty": "medium",
+  "questions": [
+    {
+      "id": "q1",
+      "domain": "Design Secure Architectures",
+      "task": "1.2",
+      "stem": "A company needs private EC2 instances to download patches. The instances must not accept inbound connections from the internet. Which design meets this requirement?",
+      "selection": "single",
+      "options": [
+        {
+          "id": "A",
+          "text": "Put the instances in a private subnet and use a NAT gateway for outbound traffic.",
+          "correct": true,
+          "why": "A private subnet has no inbound route from the internet. A NAT gateway lets those instances open outbound connections."
+        }
+      ],
+      "explanation": "The instances need to start outbound downloads and must not be reachable from the internet. A private subnet plus a NAT gateway does both. A public subnet would give them inbound reachability.",
+      "confidence": "high",
+      "confidence_note": "The evidence sentence is from the fetched VPC page. Open that page and confirm the NAT gateway behavior before you rely on it.",
+      "evidence": "paste one sentence copied from the sources file",
+      "evidence_url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "sources": ["https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"]
+    }
+  ]
+}
+```
+
+The example above is the field pattern. It is not a quiz. Do not serve it.
+
+## Rules
+
+- `exam` is `SAA-C03`.
+- `difficulty` is `easy`, `medium`, `hard`, or `mixed`.
+- When `difficulty` is `mixed`, every question has its own `difficulty` of `easy`, `medium`, or `hard`.
+- `domain` is one of the four domain names in `references/exam-scope.md`.
+- `task` is one of `1.1`–`1.3`, `2.1`–`2.2`, `3.1`–`3.5`, `4.1`–`4.4`, and the first number matches the domain.
+- `selection` `single`: options A–D, exactly one `correct: true`.
+- `selection` `multiple`: options A–E or A–F, two or three `correct: true`.
+- Every option has its own `why`. Say why it meets the stem or which requirement it breaks.
+- `explanation` uses plain English and keeps the technical terms. Say why the correct options work and why the wrong ones do not.
+- `evidence` is copied from the sources file. Do not paraphrase it. At least 30 characters.
+- `evidence_url` is one of `sources`, and that URL is in the sources file.
+- `confidence` is `high`, `medium`, or `low`.
+- `confidence_note` tells the user what to verify. Do not say the answer is certain.
+- Ids are `q1`, `q2`, in order.
+
+## Difficulty
+
+- `easy`: one requirement. The wrong options miss that requirement.
+- `medium`: two requirements. The correct option meets both. Each wrong option misses one.
+- `hard`: three requirements, including a most, least, minimum, or maximum constraint.
+- `mixed`: the set uses more than one level. For 3 or more questions, include easy, medium, and hard. For 2 questions, use two levels. Each question follows its own level.
+
+## Confidence
+
+- `high`: the evidence sentence states the deciding fact.
+- `medium`: the evidence is on the right service, and the last step is a small inference. Say what to check.
+- `low`: the evidence does not fully decide the answer. Say that in `confidence_note`.
+- Do not mark every question high. Use medium or low when the evidence sentence does not state the deciding fact.
+
+If you cannot copy a supporting sentence, do not write the question.
