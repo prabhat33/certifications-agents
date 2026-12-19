@@ -11,6 +11,32 @@ const DOMAINS = {
   3: "Design High-Performing Architectures",
   4: "Design Cost-Optimized Architectures",
 };
+const EXAM_WEIGHTS = [
+  ["Design Secure Architectures", 30, ["1.1", "1.2", "1.3"]],
+  ["Design Resilient Architectures", 26, ["2.1", "2.2"]],
+  ["Design High-Performing Architectures", 24, ["3.1", "3.2", "3.3", "3.4", "3.5"]],
+  ["Design Cost-Optimized Architectures", 20, ["4.1", "4.2", "4.3", "4.4"]],
+];
+
+export function examPlan(count) {
+  const parts = EXAM_WEIGHTS.map(([domain, weight, tasks], index) => {
+    const exact = (count * weight) / 100;
+    return { domain, tasks, count: Math.floor(exact), frac: exact - Math.floor(exact), index };
+  });
+  let left = count - parts.reduce((sum, item) => sum + item.count, 0);
+  [...parts].sort((a, b) => b.frac - a.frac || a.index - b.index).forEach((item) => {
+    if (left > 0) {
+      item.count += 1;
+      left -= 1;
+    }
+  });
+  const unscored = Math.min(Math.round((count * 15) / 65), Math.max(0, count - 1));
+  return {
+    minutes: count * 2,
+    unscored,
+    domains: parts.map(({ domain, tasks, count: domainCount }) => ({ domain, tasks, count: domainCount })),
+  };
+}
 
 export function normalize(text) {
   return text.split(/\s+/).filter(Boolean).join(" ").toLowerCase();
@@ -42,7 +68,12 @@ export function validate(quiz, sourcesText, expectCount) {
   const questions = quiz.questions;
   if (!Array.isArray(questions) || !questions.length) return errors.concat(["questions must be a non-empty list."]);
   if (questions.length !== expectCount) errors.push(`questions length is ${questions.length}, expected ${expectCount}.`);
-  if (!(expectCount >= 1 && expectCount <= 20)) errors.push("count must be from 1 to 20.");
+  const exam = quiz.mode === "exam";
+  if (quiz.mode != null && quiz.mode !== "exam") errors.push("mode must be exam when it is set.");
+  if (exam) {
+    if (!(expectCount >= 1 && expectCount <= 65)) errors.push("An exam count must be from 1 to 65.");
+    if (expectCount >= 3 && difficulty !== "mixed") errors.push("An exam of 3 or more questions uses mixed difficulty.");
+  } else if (!(expectCount >= 1 && expectCount <= 20)) errors.push("count must be from 1 to 20.");
 
   const sourcesNorm = normalize(sourcesText);
   let multiple = 0;
@@ -68,11 +99,12 @@ export function validate(quiz, sourcesText, expectCount) {
       }
     }
     if (LEVELS.has(level)) {
-      const minStem = level === "easy" ? 40 : 80;
+      const minStem = exam ? 200 : level === "easy" ? 40 : 80;
       if (typeof question.stem !== "string" || question.stem.trim().length < minStem) {
         errors.push(`${prefix} stem is too short for this difficulty.`);
       }
     }
+    if (exam && typeof question.scored !== "boolean") errors.push(`${prefix} scored must be true or false.`);
     const selection = question.selection;
     const options = question.options;
     if (selection !== "single" && selection !== "multiple") {
@@ -98,7 +130,8 @@ export function validate(quiz, sourcesText, expectCount) {
         return;
       }
       if (option.id !== expectedIds[optionIndex]) errors.push(`${prefix} option ids must run A, B, C in order.`);
-      if (typeof option.text !== "string" || option.text.trim().length < 8) errors.push(`${prefix} option ${label} text is empty.`);
+      const minText = exam ? 40 : 8;
+      if (typeof option.text !== "string" || option.text.trim().length < minText) errors.push(`${prefix} option ${label} text is empty.`);
       if (typeof option.why !== "string" || option.why.trim().length < 40) errors.push(`${prefix} option ${label} why is too short.`);
       else whys.push(normalize(option.why));
       if (option.correct === true) correctCount += 1;
@@ -107,6 +140,10 @@ export function validate(quiz, sourcesText, expectCount) {
     if (new Set(whys).size !== whys.length) errors.push(`${prefix} each option needs its own why.`);
     if (selection === "single" && correctCount !== 1) errors.push(`${prefix} needs exactly one correct option.`);
     if (selection === "multiple" && correctCount !== 2 && correctCount !== 3) errors.push(`${prefix} needs two or three correct options.`);
+    if (exam && selection === "multiple" && (correctCount === 2 || correctCount === 3)) {
+      const word = correctCount === 2 ? "Choose TWO" : "Choose THREE";
+      if (typeof question.stem !== "string" || !question.stem.includes(word)) errors.push(`${prefix} stem must end the ask with ${word}.`);
+    }
     if (typeof question.explanation !== "string" || question.explanation.trim().length < 80) errors.push(`${prefix} explanation is too short.`);
     if (!CONFIDENCE.has(question.confidence)) errors.push(`${prefix} confidence must be high, medium, or low.`);
     if (typeof question.confidence_note !== "string" || question.confidence_note.trim().length < 20) {
@@ -143,5 +180,31 @@ export function validate(quiz, sourcesText, expectCount) {
   }
   if (count >= 5 && multiple < 2) errors.push("A set of 5 or more needs at least 2 multiple-response questions.");
   else if (count >= 3 && multiple < 1) errors.push("A set of 3 or 4 needs at least 1 multiple-response question.");
+  if (exam && questions.length === expectCount && expectCount >= 1 && expectCount <= 65) {
+    const plan = examPlan(expectCount);
+    if (quiz.minutes !== plan.minutes) errors.push(`minutes must be ${plan.minutes}.`);
+    const found = new Map();
+    let unmarked = 0;
+    questions.forEach((question) => {
+      if (!question || typeof question !== "object") return;
+      if (question.scored === false) unmarked += 1;
+      if (typeof question.domain === "string") {
+        const bucket = found.get(question.domain) || { count: 0, tasks: new Set() };
+        bucket.count += 1;
+        if (typeof question.task === "string") bucket.tasks.add(question.task);
+        found.set(question.domain, bucket);
+      }
+    });
+    if (unmarked !== plan.unscored) errors.push(`An exam of ${expectCount} marks ${plan.unscored} questions scored false.`);
+    plan.domains.forEach((domain) => {
+      const bucket = found.get(domain.domain) || { count: 0, tasks: new Set() };
+      if (bucket.count !== domain.count) errors.push(`${domain.domain} needs ${domain.count} questions, found ${bucket.count}.`);
+      if (bucket.count >= domain.tasks.length) {
+        domain.tasks.forEach((task) => {
+          if (!bucket.tasks.has(task)) errors.push(`${domain.domain} must include task ${task}.`);
+        });
+      }
+    });
+  }
   return errors;
 }

@@ -5,7 +5,7 @@ base=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$base"
 cmd=${1:-}
 if [ -z "$cmd" ]; then
-  echo "Use fetch, validate, serve, or explain." >&2
+  echo "Use fetch, validate, serve, explain, or plan." >&2
   exit 2
 fi
 shift

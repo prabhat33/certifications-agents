@@ -4,7 +4,7 @@ description: >-
   Prepares software professionals for the AWS Certified Solutions Architect
   Associate exam (SAA-C03, guide 1.1, 29 Oct 2026). Use when the user types
   /quiz, /questions, or /explain, or asks for SAA practice questions, a quiz,
-  or a plain-English explanation of an exam topic.
+  a timed practice exam, or a plain-English explanation of an exam topic.
 ---
 
 # AWS SAA
@@ -25,9 +25,11 @@ Do not fetch. Do not write JSON. Do not explain the topic. Do not start the serv
 | `/quiz` | topic, count, difficulty | the count the user gave |
 | `/questions` | topic, difficulty | 10 |
 | `/explain` | topic | none |
+| `/exam` | count, optional | 65 when the count is absent |
 
 `difficulty` is `easy`, `medium`, `hard`, or `mixed`. Any other word is missing. Ask.
-`count` is an integer from 1 to 20. Do not choose a count.
+`count` for `/quiz` is an integer from 1 to 20. Do not choose a quiz count.
+`/exam` uses 65 questions when the user gives no count. A count they do give is an integer from 1 to 65. Any other count: ask for 1 to 65 and stop. Do not ask for a topic or a difficulty. Do not ask them to confirm 65.
 
 ## Before you write
 
@@ -74,6 +76,22 @@ sh executions/run serve executions/out/quiz.json --sources <SOURCES_FILE> --coun
 ```
 
 Run that in the background. Read `QUIZ_URL`. Give the user that URL. Do not pass `--no-open`.
+
+## Exam
+
+`/exam` is the timed practice exam. Study quizzes stay on `/quiz` and `/questions`.
+
+1. Run `sh executions/run plan --count <N>`. `N` is 65 when the user gave no count. Follow the printed `minutes`, `unscored`, and domain counts. Time is 2 minutes per question, so 65 questions take 130 minutes and 10 questions take 20 minutes.
+2. Fetch official pages that cover every domain in the plan. Run fetch once per domain when one topic cannot cover them. Concatenate those sources files into `executions/out/sources-exam.md`. Keep the sentences and URLs.
+3. Write `executions/out/exam.json`.
+   - `mode` is `exam`. `topic` is `SAA-C03`. `minutes` is the plan's minutes.
+   - `difficulty` is `mixed` when `N` is 2 or more. When `N` is 1, use `easy`, `medium`, or `hard`.
+   - Domain counts match the plan. When a domain has at least as many questions as it has tasks, use every task in that domain.
+   - Mark exactly `unscored` questions with `"scored": false`. Spread them across domains. Every other question is `"scored": true`. Do not mention unscored in the stem.
+   - Each stem is a company scenario that states every requirement before the ask. Multiple-response stems include `Choose TWO` or `Choose THREE`, matching the number of correct options.
+   - Each option is a complete design, not only a service name.
+4. The plan's domain counts win over weak-task preference.
+5. Validate with `--count <N>` and `--sources executions/out/sources-exam.md`. Then serve `executions/out/exam.json`. The page hides answers until the user submits. Do not pass `--no-open`.
 
 ## Explain
 

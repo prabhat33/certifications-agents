@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { main as fetchMain } from "./fetch.mjs";
 import { main as serveMain } from "./serve.mjs";
-import { normalize, officialHttps, validate } from "./validate.mjs";
+import { examPlan, normalize, officialHttps, validate } from "./validate.mjs";
 
 const [command, ...argv] = process.argv.slice(2);
 
@@ -65,15 +65,26 @@ function validateMain() {
   return 0;
 }
 
+function planMain() {
+  const count = Number(flag("--count") || 65);
+  if (!Number.isInteger(count) || count < 1 || count > 65) {
+    console.error("count must be an integer from 1 to 65.");
+    return 1;
+  }
+  console.log(JSON.stringify(examPlan(count), null, 2));
+  return 0;
+}
+
 const commands = {
   fetch: () => fetchMain(argv),
   validate: () => validateMain(),
   serve: () => serveMain(argv),
   explain: () => checkExplain(),
+  plan: () => planMain(),
 };
 
 if (!commands[command]) {
-  console.error("Use fetch, validate, serve, or explain. Install Node.js.");
+  console.error("Use fetch, validate, serve, explain, or plan. Install Node.js.");
   process.exit(2);
 }
 Promise.resolve(commands[command]()).then((code) => {

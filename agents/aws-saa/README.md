@@ -23,8 +23,10 @@ Put the whole request in one message. If a required value is missing, you will b
 | `/quiz <topic> <count> <difficulty>` | topic, count, difficulty | A quiz of that length. Open the local link in the reply. |
 | `/questions <topic> <difficulty>` | topic, difficulty | A 10-question quiz. Open the local link. |
 | `/explain <topic>` | topic | A short explanation in the chat. |
+| `/exam` | nothing | A 65-question exam with a 130-minute clock. |
+| `/exam <count>` | count from 1 to 65 | That many questions, at 2 minutes each. |
 
-`difficulty` is `easy`, `medium`, `hard`, or `mixed`. `count` is an integer from 1 to 20.
+`difficulty` is `easy`, `medium`, `hard`, or `mixed`. A quiz `count` is an integer from 1 to 20. An exam hides answers until it is submitted.
 
 ```text
 /quiz S3 lifecycle, 10, easy

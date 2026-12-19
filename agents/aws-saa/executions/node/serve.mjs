@@ -28,17 +28,20 @@ function quizSetId(quiz) {
 }
 
 function publicQuiz(quiz, setId) {
+  const exam = quiz.mode === "exam";
   return {
     exam: quiz.exam,
     guide_version: quiz.guide_version,
     topic: quiz.topic,
     difficulty: quiz.difficulty,
+    mode: exam ? "exam" : "study",
+    minutes: exam ? quiz.minutes : undefined,
     set_id: setId,
     questions: quiz.questions.map((question) => ({
       id: question.id,
-      domain: question.domain,
-      task: question.task,
-      difficulty: question.difficulty,
+      domain: exam ? undefined : question.domain,
+      task: exam ? undefined : question.task,
+      difficulty: exam ? undefined : question.difficulty,
       stem: question.stem,
       selection: question.selection,
       options: question.options.map((option) => ({ id: option.id, text: option.text })),
@@ -90,6 +93,73 @@ function grade(quiz, payload) {
     evidence: question.evidence,
     evidence_url: question.evidence_url,
     sources: question.sources,
+  };
+}
+
+function revealQuestion(question, selectedIds) {
+  const chosen = new Set(Array.isArray(selectedIds) ? selectedIds.filter((id) => typeof id === "string") : []);
+  const answer = new Set(question.options.filter((option) => option.correct).map((option) => option.id));
+  const answered = chosen.size > 0;
+  const correct = answered && chosen.size === answer.size && [...chosen].every((id) => answer.has(id));
+  return {
+    id: question.id,
+    domain: question.domain,
+    answered,
+    correct,
+    explanation: question.explanation,
+    evidence: question.evidence,
+    evidence_url: question.evidence_url,
+    options: question.options.map((option) => ({
+      id: option.id,
+      text: option.text,
+      correct: option.correct,
+      selected: chosen.has(option.id),
+      why: option.why,
+    })),
+  };
+}
+
+function submitExam(quiz, payload) {
+  if (quiz.mode !== "exam") throw new Error("This page is a study quiz.");
+  if (!Array.isArray(payload.answers)) throw new Error("Send an answer for every question.");
+  const byId = new Map();
+  payload.answers.forEach((item) => {
+    if (!item || typeof item.id !== "string" || !Array.isArray(item.selected)) throw new Error("Each answer needs a question id and a list of choices.");
+    if (item.selected.some((id) => typeof id !== "string")) throw new Error("Choices must be option ids.");
+    byId.set(item.id, item.selected);
+  });
+  const domains = new Map();
+  let scored = 0;
+  let correct = 0;
+  const missed = [];
+  const questions = quiz.questions.map((question) => {
+    const selected = byId.get(question.id) || [];
+    const valid = new Set(question.options.map((option) => option.id));
+    if (selected.some((id) => !valid.has(id))) throw new Error(`${question.id} has an unknown option.`);
+    if (question.selection === "single" && selected.length > 1) throw new Error(`${question.id} takes one option.`);
+    if (new Set(selected).size !== selected.length) throw new Error(`${question.id} repeats an option.`);
+    const result = revealQuestion(question, selected);
+    if (question.scored !== false) {
+      scored += 1;
+      const row = domains.get(question.domain) || { domain: question.domain, correct: 0, scored: 0 };
+      row.scored += 1;
+      if (result.correct) {
+        correct += 1;
+        row.correct += 1;
+      } else missed.push(question.task);
+      domains.set(question.domain, row);
+    }
+    return result;
+  });
+  const scaled = scored ? Math.round(100 + (900 * correct) / scored) : 100;
+  return {
+    scored,
+    correct,
+    scaled,
+    passed: scaled >= 720,
+    domains: [...domains.values()],
+    questions,
+    missed,
   };
 }
 
@@ -201,7 +271,17 @@ async function handle(req, res) {
       if (url.pathname === "/grade") {
         const quiz = quizzes.get(setId);
         if (!quiz) throw new Error("Unknown quiz.");
+        if (quiz.mode === "exam") throw new Error("Submit the exam to see the result.");
         send(res, 200, JSON.stringify(grade(quiz, payload)), "application/json");
+        return;
+      }
+      if (url.pathname === "/submit") {
+        const quiz = quizzes.get(setId);
+        if (!quiz) throw new Error("Unknown quiz.");
+        const report = submitExam(quiz, payload);
+        updateWeakTasks(setId, report.missed);
+        delete report.missed;
+        send(res, 200, JSON.stringify(report), "application/json");
         return;
       }
       if (url.pathname === "/save") {

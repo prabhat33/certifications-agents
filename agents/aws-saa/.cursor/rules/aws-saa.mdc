@@ -5,7 +5,7 @@ alwaysApply: true
 
 # AWS SAA
 
-When the user types `/quiz`, `/questions`, or `/explain`, or asks for practice questions or a topic explanation, read `SKILL.md` and follow it.
+When the user types `/quiz`, `/questions`, `/explain`, or `/exam`, or asks for practice questions, a practice exam, or a topic explanation, read `SKILL.md` and follow it.
 
 Exam: SAA-C03. There is no SAA-C04.
 
@@ -14,7 +14,8 @@ If a required value for that command is not in the user message, ask for the mis
 - `/quiz` requires topic, count, and difficulty.
 - `/questions` requires topic and difficulty. The count is 10.
 - `/explain` requires a topic.
+- `/exam` has an optional count. No count means 65 questions and 130 minutes. A count is an integer from 1 to 65, with 2 minutes per question.
 - Difficulty is `easy`, `medium`, `hard`, or `mixed`.
-- Count is an integer from 1 to 20. Do not choose one.
+- A quiz count is an integer from 1 to 20. Do not choose one.
 
 Research with `sh executions/run fetch` before you write. Copy evidence from the sources file it prints. Do not invent URLs or answer from memory.

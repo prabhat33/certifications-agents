@@ -68,3 +68,15 @@ The example above is the field pattern. It is not a quiz. Do not serve it.
 - Do not mark every question high. Use medium or low when the evidence sentence does not state the deciding fact.
 
 If you cannot copy a supporting sentence, do not write the question.
+
+## Exam
+
+`/exam` writes the same question fields with these set fields:
+
+- `mode` is `exam`.
+- `topic` is `SAA-C03`.
+- `minutes` is 2 per question. 65 questions use 130.
+- Each question has `scored` `true` or `false`.
+- Run `sh executions/run plan --count <N>` and match its domain counts, task coverage, and `unscored` count.
+- A multiple-response stem contains `Choose TWO` or `Choose THREE`.
+- The stem is a company scenario of at least 200 characters. Each option is a complete design of at least 40 characters.

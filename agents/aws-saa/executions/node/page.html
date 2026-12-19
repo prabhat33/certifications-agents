@@ -21,7 +21,7 @@
   body {
     margin: 0;
     min-height: 100vh;
-    font: 17px/1.55 "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    font: 15px/1.5 "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
     background: #e8eef5;
     color: var(--ink);
   }
@@ -39,9 +39,9 @@
     letter-spacing: 0.01em;
   }
   .meta { margin: 18px 0 8px; color: var(--muted); font-size: 0.92rem; }
-  h1 { margin: 0; font-size: 1.5rem; line-height: 1.35; font-weight: 650; }
+  h1 { margin: 0; font-size: 1.08rem; line-height: 1.45; font-weight: 600; }
   .ask { margin: 12px 0 0; color: var(--muted); }
-  form { display: grid; gap: 12px; margin-top: 20px; }
+  form, .review-options { display: grid; gap: 14px; margin-top: 18px; }
   .option {
     display: flex;
     flex-direction: column;
@@ -61,9 +61,38 @@
   .option input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--blue); }
   .option.is-correct { background: var(--green); border-color: var(--green-line); }
   .option.is-incorrect { background: var(--red); border-color: var(--red-line); }
-  .why { margin: 10px 0 0; padding-top: 10px; font-size: 0.95rem; }
-  .option.is-correct .why { color: var(--green-ink); border-top: 1px solid var(--green-line); }
-  .option.is-incorrect .why { color: var(--red-ink); border-top: 1px solid var(--red-line); }
+  .part-label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .option .text { font-size: 0.95rem; line-height: 1.45; }
+  .why {
+    margin: 14px 0 0;
+    padding: 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .why::before {
+    content: "Explanation";
+    display: block;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .option.is-correct .why { border-color: var(--green-line); }
+  .option.is-incorrect .why { border-color: var(--red-line); }
   button {
     justify-self: start;
     margin-top: 18px;
@@ -84,9 +113,42 @@
   .keys, .review { font-size: 0.82rem; }
   .score-card:hover { border-color: #b7c6d6; }
   .explain { margin-top: 16px; }
-  .explain-body { margin-top: 10px; }
+  .explain-body { margin-top: 18px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .explain-body p { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+  .explain-body .part-label { margin: 0 0 6px; }
   .saved-sets { margin-top: 18px; }
   .summary { margin: 8px 0 0; color: var(--muted); }
+  .result-banner {
+    margin: 0;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: #fff;
+  }
+  .result-banner.is-pass { background: var(--green); border-color: var(--green-line); color: var(--green-ink); }
+  .result-banner.is-fail { background: var(--red); border-color: var(--red-line); color: var(--red-ink); }
+  .result-banner .result-label { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .result-banner h1 { margin: 4px 0 0; font-size: 1.7rem; line-height: 1.2; font-weight: 750; color: inherit; }
+  .result-banner .score { margin: 6px 0 0; font-size: 1.15rem; font-weight: 700; }
+  .next-test {
+    margin: 16px 0 0;
+    padding: 16px 18px;
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    background: #eef5fc;
+  }
+  .next-test p { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.45; }
+  .next-test .next-label { margin: 0 0 8px; color: var(--blue); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .next-test code {
+    display: inline-block;
+    margin: 0 2px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #c5dbf0;
+    color: var(--blue);
+    font: 700 0.95rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
   .confidence { margin-top: 20px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); }
   .confidence.medium { background: #fff6e5; border-color: #f0d090; }
   .confidence.low { background: #fdecea; border-color: #f3c2bc; }
@@ -100,6 +162,57 @@
   .confidence-note.low { color: #9d1c1c; font-weight: 650; }
   a { display: block; margin-top: 8px; color: var(--blue); word-break: break-all; }
   .error { margin: 12px 0 0; color: var(--red-ink); }
+  .timer {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 5;
+    min-width: 132px;
+    padding: 14px 16px;
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 1.7rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(28, 36, 48, 0.08);
+  }
+  .timer.low { border-color: var(--red-ink); color: var(--red-ink); background: var(--red); }
+  .timer[hidden] { display: none; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .nav button, button.flag { margin: 0; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .nav button { width: 48px; height: 48px; padding: 0; font-size: 1rem; font-weight: 700; }
+  .nav button.is-open { background: #fff; color: var(--ink); }
+  .nav button.is-answered { background: var(--green); border-color: var(--green-line); color: var(--green-ink); }
+  .nav button.is-flagged { background: #fff6e5; border-color: #f0d090; color: #8a5a00; }
+  .nav button.is-current { box-shadow: 0 0 0 3px #c5dbf0; border-color: var(--blue); }
+  .marks-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; color: var(--muted); font-size: 0.85rem; }
+  .marks-legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; }
+  .marks-legend .answered::before { background: var(--green); border-color: var(--green-line); }
+  .marks-legend .flagged::before { background: #fff6e5; border-color: #f0d090; }
+  .marks-legend .open::before { background: #fff; }
+  button.flag.is-on { background: #fff6e5; border-color: #f0d090; }
+  .compact { display: grid; gap: 6px; margin-top: 10px; }
+  .compact-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+    padding: 7px 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .compact-row.is-answered, .compact-row.is-correct { background: var(--green); border-color: var(--green-line); color: var(--green-ink); }
+  .compact-row.is-flagged { background: #fff6e5; border-color: #f0d090; color: #8a5a00; }
+  .compact-row.is-open, .compact-row.is-wrong { background: var(--red); border-color: var(--red-line); color: var(--red-ink); }
+  .compact-row.is-partial { background: #fff6e5; border-color: #f0d090; color: #8a5a00; }
+  .compact-row p { margin: 0; }
   .score-card { margin-top: 14px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
   .score-card p:last-child { margin-bottom: 0; }
   footer { padding: 24px 0 48px; color: var(--muted); font-size: 0.88rem; }
@@ -114,7 +227,9 @@
 <script id="quiz-data" type="application/json">__QUIZ_JSON__</script>
 <script>
 const data = JSON.parse(document.getElementById("quiz-data").textContent);
-document.getElementById("kicker").textContent = data.exam + " · " + data.topic + " · " + data.difficulty;
+document.getElementById("kicker").textContent = data.mode === "exam"
+  ? data.exam + " exam · " + data.minutes + " min"
+  : data.exam + " · " + data.topic + " · " + data.difficulty;
 const app = document.getElementById("app");
 let index = 0;
 let busy = false;
@@ -510,6 +625,7 @@ function persistProgress(saved) {
 }
 
 document.addEventListener("keydown", function (event) {
+  if (data.mode === "exam") return;
   if (view !== "question") return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const target = event.target;
@@ -553,16 +669,429 @@ function readSession() {
   }
 }
 
-const restored = readSession();
-if (restored) {
-  index = restored.index || 0;
-  results = restored.results;
-  reviewing = Boolean(restored.reviewing);
-  view = restored.view === "score" ? "score" : "question";
-  if (index < 0 || index >= data.questions.length) index = 0;
+function startExam() {
+  const footer = document.querySelector("footer");
+  if (footer) footer.textContent = "This exam runs only on your computer. Answers stay hidden until you submit.";
+  if (!document.querySelector(".timer")) {
+    const timer = el("p", "timer", "");
+    timer.setAttribute("aria-live", "polite");
+    document.body.append(timer);
+  }
+  const key = "saa-exam:" + data.set_id;
+  let examIndex = 0;
+  let examView = "question";
+  let answers = {};
+  let flags = {};
+  let report = null;
+  let endsAt = Date.now() + data.minutes * 60 * 1000;
+  let clock = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (saved && saved.answers) {
+      examIndex = saved.index || 0;
+      answers = saved.answers || {};
+      flags = saved.flags || {};
+      report = saved.report || null;
+      endsAt = saved.endsAt || endsAt;
+      examView = saved.view || "question";
+    }
+  } catch (error) {
+    examIndex = 0;
+  }
+  if (examIndex < 0 || examIndex >= data.questions.length) examIndex = 0;
+
+  function persist() {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({
+        index: examIndex,
+        answers: answers,
+        flags: flags,
+        report: report,
+        endsAt: endsAt,
+        view: examView
+      }));
+    } catch (error) {
+      return;
+    }
+  }
+
+  function chosen(id) {
+    return Array.isArray(answers[id]) ? answers[id] : [];
+  }
+
+  function counts() {
+    let answered = 0;
+    let flagged = 0;
+    data.questions.forEach(function (question) {
+      if (chosen(question.id).length) answered += 1;
+      if (flags[question.id]) flagged += 1;
+    });
+    return { answered: answered, flagged: flagged, open: data.questions.length - answered };
+  }
+
+  function paintClock() {
+    const node = document.querySelector(".timer");
+    if (!node) return;
+    node.hidden = Boolean(report);
+    if (report) return;
+    const left = Math.max(0, endsAt - Date.now());
+    const total = Math.ceil(left / 1000);
+    const minutes = Math.floor(total / 60);
+    const seconds = String(total % 60).padStart(2, "0");
+    node.textContent = minutes + ":" + seconds;
+    node.classList.toggle("low", left <= 60000);
+    if (left <= 0) finish();
+  }
+
+  function nav() {
+    const bar = el("div", "nav");
+    data.questions.forEach(function (question, number) {
+      const button = el("button", chosen(question.id).length ? "is-answered" : "is-open", String(number + 1));
+      button.type = "button";
+      if (flags[question.id]) {
+        button.classList.remove("is-answered", "is-open");
+        button.classList.add("is-flagged");
+      }
+      if (number === examIndex && examView === "question") button.classList.add("is-current");
+      button.addEventListener("click", function () {
+        examIndex = number;
+        examView = "question";
+        persist();
+        draw();
+      });
+      bar.append(button);
+    });
+    return bar;
+  }
+
+  function drawQuestion() {
+    const question = data.questions[examIndex];
+    const tally = counts();
+    const selected = chosen(question.id);
+    app.replaceChildren(
+      el("p", "meta", "Question " + (examIndex + 1) + " of " + data.questions.length),
+      el("p", "progress", tally.answered + " answered · " + tally.flagged + " flagged · " + tally.open + " open"),
+      el("h1", null, question.stem),
+      el("p", "ask", question.selection === "single" ? "Select one answer." : "Select every answer the question asks for.")
+    );
+    const form = el("form", "options");
+    question.options.forEach(function (option) {
+      const label = el("label", "option");
+      const choice = el("span", "choice");
+      const input = document.createElement("input");
+      input.type = question.selection === "single" ? "radio" : "checkbox";
+      input.name = "choice";
+      input.value = option.id;
+      input.checked = selected.indexOf(option.id) !== -1;
+      input.addEventListener("change", function () {
+        if (question.selection === "single") answers[question.id] = [option.id];
+        else {
+          const next = chosen(question.id).filter(function (id) { return id !== option.id; });
+          if (input.checked) next.push(option.id);
+          answers[question.id] = next;
+        }
+        persist();
+        draw();
+      });
+      choice.append(input, el("span", "text", option.text));
+      label.append(choice);
+      form.append(label);
+    });
+    app.append(form);
+    const actions = el("div", "actions");
+    const previous = el("button", "previous", "Previous");
+    previous.type = "button";
+    previous.disabled = examIndex === 0;
+    previous.addEventListener("click", function () { move(-1); });
+    const flag = el("button", "flag" + (flags[question.id] ? " is-on" : ""), flags[question.id] ? "Flagged" : "Flag for review");
+    flag.type = "button";
+    flag.addEventListener("click", function () {
+      flags[question.id] = !flags[question.id];
+      persist();
+      draw();
+    });
+    const next = el("button", null, "Next");
+    next.type = "button";
+    next.disabled = examIndex === data.questions.length - 1;
+    next.addEventListener("click", function () { move(1); });
+    const review = el("button", "back", "Review");
+    review.type = "button";
+    review.addEventListener("click", function () {
+      examView = "review";
+      persist();
+      draw();
+    });
+    actions.append(previous, flag, next, review);
+    const legend = el("p", "marks-legend");
+    legend.append(el("span", "answered", "Answered"), el("span", "flagged", "Flagged"), el("span", "open", "Open"));
+    app.append(actions, nav(), legend);
+    paintClock();
+  }
+
+  function drawReview() {
+    const tally = counts();
+    app.replaceChildren(
+      el("h1", null, "Review before you submit"),
+      el("p", "summary", tally.answered + " answered · " + tally.flagged + " flagged · " + tally.open + " open. Open questions are wrong when you submit.")
+    );
+    const list = el("div", "compact");
+    data.questions.forEach(function (question, number) {
+      const state = flags[question.id] ? "Flagged" : chosen(question.id).length ? "Answered" : "Open";
+      const row = el("div", "compact-row " + (flags[question.id] ? "is-flagged" : chosen(question.id).length ? "is-answered" : "is-open"));
+      row.append(el("p", null, "Question " + (number + 1)), el("p", null, state));
+      row.addEventListener("click", function () {
+        examIndex = number;
+        examView = "question";
+        persist();
+        draw();
+      });
+      list.append(row);
+    });
+    app.append(list);
+    const actions = el("div", "actions");
+    const back = el("button", "back", "Back to the question");
+    back.type = "button";
+    back.addEventListener("click", function () {
+      examView = "question";
+      persist();
+      draw();
+    });
+    const submit = el("button", null, "Submit exam");
+    submit.type = "button";
+    submit.addEventListener("click", finish);
+    actions.append(back, submit);
+    app.append(actions);
+    paintClock();
+  }
+
+  function drawReport() {
+    const banner = el("section", "result-banner " + (report.passed ? "is-pass" : "is-fail"));
+    banner.append(
+      el("p", "result-label", "Exam result"),
+      el("h1", null, report.passed ? "Pass" : "Below the pass mark"),
+      el("p", "score", "Score " + report.scaled)
+    );
+    const nextTest = el("section", "next-test");
+    const nextCopy = el("p");
+    nextCopy.append(
+      document.createTextNode("For another test, run "),
+      el("code", null, "/exam"),
+      document.createTextNode(" in the IDE. Add a count from 1 to 65, such as "),
+      el("code", null, "/exam 5"),
+      document.createTextNode(".")
+    );
+    nextTest.append(el("p", "next-label", "Take another test"), nextCopy);
+    app.replaceChildren(
+      banner,
+      el("p", "summary", report.correct + " of " + report.scored + " scored questions correct. The estimate runs from 100 to 1000. 720 is the pass mark."),
+      nextTest
+    );
+    const domains = el("div", "compact");
+    report.domains.forEach(function (domain) {
+      const tone = domain.correct === domain.scored ? "is-correct" : domain.correct === 0 ? "is-wrong" : "is-partial";
+      const row = el("div", "compact-row " + tone);
+      row.style.cursor = "default";
+      row.append(el("p", null, domain.domain), el("p", null, domain.correct + " of " + domain.scored));
+      domains.append(row);
+    });
+    app.append(domains);
+    const reviewAll = el("button", null, "Review all questions");
+    reviewAll.type = "button";
+    reviewAll.addEventListener("click", function () {
+      examIndex = 0;
+      examView = "result";
+      persist();
+      draw();
+    });
+    app.append(reviewAll);
+    app.append(el("p", "progress", "Or open one question"));
+    const list = el("div", "compact");
+    report.questions.forEach(function (question, number) {
+      const state = !question.answered ? "Not answered" : question.correct ? "Correct" : "Incorrect";
+      const tone = question.correct ? "is-correct" : "is-wrong";
+      const row = el("div", "compact-row " + tone);
+      row.append(el("p", null, "Question " + (number + 1)), el("p", null, state));
+      row.addEventListener("click", function () {
+        examIndex = number;
+        examView = "result";
+        draw();
+      });
+      list.append(row);
+    });
+    app.append(list);
+  }
+
+  function drawResult() {
+    const question = report.questions[examIndex];
+    const state = !question.answered ? "Not answered" : question.correct ? "Correct" : "Incorrect";
+    const tone = question.correct ? "is-correct" : "is-wrong";
+    const status = el("div", "compact-row " + tone);
+    status.style.cursor = "default";
+    status.append(el("p", null, "Your answer"), el("p", null, state));
+    app.replaceChildren(
+      el("p", "meta", "Question " + (examIndex + 1) + " of " + report.questions.length),
+      status,
+      el("h1", null, data.questions[examIndex].stem)
+    );
+    const list = el("div", "review-options");
+    question.options.forEach(function (option) {
+      const label = el("div", "option" + (option.correct ? " is-correct" : option.selected ? " is-incorrect" : ""));
+      const choice = el("span", "choice");
+      const answer = el("span", "text");
+      answer.append(el("span", "part-label", "Answer"), document.createTextNode(option.text));
+      choice.append(answer);
+      if (option.correct) choice.append(el("span", "mark", "✓"));
+      else if (option.selected) choice.append(el("span", "mark", "✗"));
+      label.append(choice);
+      label.append(el("p", "why", option.why));
+      list.append(label);
+    });
+    app.append(list);
+    const body = el("div", "explain-body");
+    body.append(el("p", "part-label", "Question explanation"), el("p", null, question.explanation));
+    const link = document.createElement("a");
+    link.href = referenceUrl(question.evidence_url, question.evidence);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Open the source";
+    body.append(link);
+    app.append(body);
+    const actions = el("div", "actions");
+    const previous = el("button", "previous", "Previous");
+    previous.type = "button";
+    previous.disabled = examIndex === 0;
+    previous.addEventListener("click", function () { reviewStep(-1); });
+    const next = el("button", null, "Next");
+    next.type = "button";
+    next.disabled = examIndex === report.questions.length - 1;
+    next.addEventListener("click", function () { reviewStep(1); });
+    const back = el("button", "back", "Back to the score");
+    back.type = "button";
+    back.addEventListener("click", function () {
+      examView = "report";
+      persist();
+      draw();
+    });
+    actions.append(previous, next, back);
+    app.append(actions);
+  }
+
+  function reviewStep(step) {
+    const next = examIndex + step;
+    if (!report || next < 0 || next >= report.questions.length) return;
+    examIndex = next;
+    examView = "result";
+    persist();
+    draw();
+  }
+
+  function draw() {
+    app.replaceChildren();
+    if (examView === "report" && report) drawReport();
+    else if (examView === "result" && report) drawResult();
+    else if (examView === "review" && !report) drawReview();
+    else drawQuestion();
+    paintClock();
+  }
+
+  function move(step) {
+    const next = examIndex + step;
+    if (next < 0 || next >= data.questions.length) return;
+    examIndex = next;
+    examView = "question";
+    persist();
+    draw();
+  }
+
+  function finish() {
+    if (report || busy) return;
+    busy = true;
+    if (clock) clearInterval(clock);
+    fetch("/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        set_id: data.set_id,
+        answers: data.questions.map(function (question) {
+          return { id: question.id, selected: chosen(question.id) };
+        })
+      })
+    }).then(function (response) {
+      return response.json().then(function (body) {
+        if (!response.ok) throw new Error(body.error || "Could not submit.");
+        return body;
+      });
+    }).then(function (body) {
+      report = body;
+      examView = "report";
+      busy = false;
+      persist();
+      draw();
+    }).catch(function (error) {
+      busy = false;
+      clock = setInterval(paintClock, 1000);
+      app.append(el("p", "error", error.message || "Could not submit."));
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (report || examView !== "question") return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      move(-1);
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      move(1);
+      return;
+    }
+    if (event.key === "f" || event.key === "F") {
+      const question = data.questions[examIndex];
+      flags[question.id] = !flags[question.id];
+      persist();
+      draw();
+      return;
+    }
+    if (!/^[1-6]$/.test(event.key)) return;
+    const question = data.questions[examIndex];
+    const option = question.options[Number(event.key) - 1];
+    if (!option) return;
+    event.preventDefault();
+    if (question.selection === "single") answers[question.id] = [option.id];
+    else {
+      const next = chosen(question.id).filter(function (id) { return id !== option.id; });
+      if (chosen(question.id).indexOf(option.id) === -1) next.push(option.id);
+      answers[question.id] = next;
+    }
+    persist();
+    draw();
+  });
+
+  if (report) examView = examView === "result" ? "result" : "report";
+  else if (Date.now() >= endsAt) {
+    draw();
+    finish();
+    return;
+  }
+  clock = setInterval(paintClock, 1000);
+  draw();
 }
-if (view === "score") renderScore();
-else renderQuestion();
+
+if (data.mode === "exam") startExam();
+else {
+  const restored = readSession();
+  if (restored) {
+    index = restored.index || 0;
+    results = restored.results;
+    reviewing = Boolean(restored.reviewing);
+    view = restored.view === "score" ? "score" : "question";
+    if (index < 0 || index >= data.questions.length) index = 0;
+  }
+  if (view === "score") renderScore();
+  else renderQuestion();
+}
 </script>
 </body>
 </html>
