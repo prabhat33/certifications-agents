@@ -1,4 +1,5 @@
 executions/out/
+revision/
 node_modules/
 .env
 .env.*

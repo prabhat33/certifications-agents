@@ -1,4 +1,5 @@
 agents/*/executions/out/
+agents/*/revision/
 node_modules/
 .env
 .env.*

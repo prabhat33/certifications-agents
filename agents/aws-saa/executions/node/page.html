@@ -116,6 +116,7 @@
   .explain-body { margin-top: 18px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
   .explain-body p { margin: 0; font-size: 0.92rem; line-height: 1.5; }
   .explain-body .part-label { margin: 0 0 6px; }
+  .note-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .saved-sets { margin-top: 18px; }
   .summary { margin: 8px 0 0; color: var(--muted); }
   .result-banner {
@@ -366,8 +367,8 @@ function renderQuestion() {
       if (input && option.selected) input.checked = true;
     });
     paintSelection(saved.grade);
+    showStudyNotes(saved.grade);
     if (saved.grade.correct) finishQuestion(saved.grade);
-    else showExplain(saved.grade);
   }
   saveSession();
 }
@@ -445,8 +446,8 @@ async function submit(selected, form) {
     if (grade.correct) existing.solved = true;
   }
   paintSelection(grade);
+  showStudyNotes(grade);
   if (grade.correct) finishQuestion(grade);
-  else showExplain(grade);
   saveSession();
 }
 
@@ -456,9 +457,8 @@ function paintSelection(grade) {
   app.querySelectorAll(".option").forEach(function (label) {
     const input = label.querySelector("input");
     const option = byId[input.value];
-    if (!option.selected) return;
     label.classList.toggle("is-correct", option.correct === true);
-    label.classList.toggle("is-incorrect", option.correct !== true);
+    label.classList.toggle("is-incorrect", option.selected && option.correct !== true);
     const choice = label.querySelector(".choice");
     let mark = choice.querySelector(".mark");
     if (!mark) {
@@ -511,29 +511,41 @@ function finishQuestion(grade) {
   else app.append(box);
 }
 
-function showExplain(grade) {
-  if (!grade || grade.correct || app.querySelector(".explain")) return;
-  const box = el("section", "explain");
-  const button = el("button", "explain-toggle", "Explain");
-  button.type = "button";
-  button.addEventListener("click", function () {
-    const open = box.querySelector(".explain-body");
-    if (open) {
-      open.remove();
-      button.textContent = "Explain";
-      return;
-    }
-    const body = el("div", "explain-body");
-    body.append(el("p", null, grade.explanation), el("p", "copy-text", grade.evidence));
-    const link = el("a", null, grade.evidence_url);
-    link.href = referenceUrl(grade.evidence_url, grade.evidence);
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    body.append(link);
-    box.append(body);
-    button.textContent = "Hide explanation";
+function appendStudyNotes(parent, item) {
+  parent.append(el("p", "part-label", "Question explanation"), el("p", null, item.explanation));
+  [
+    ["What's the question testing", item.testing],
+    ["Remember for the exam", item.remember],
+    ["Important SAA-C03 exam takeaway", item.takeaway],
+    ["Quick exam memory trick", item.memory_trick],
+  ].forEach(function (pair) {
+    if (!pair[1]) return;
+    const section = el("div", "note-section");
+    section.append(el("p", "part-label", pair[0]), el("p", null, pair[1]));
+    parent.append(section);
   });
-  box.append(button);
+  if (item.when_asked && item.think_this) {
+    const cue = el("div", "note-section");
+    cue.append(
+      el("p", "part-label", "When the exam asks this, think this"),
+      el("p", null, "When the exam asks " + item.when_asked + ", think " + item.think_this + ".")
+    );
+    parent.append(cue);
+  }
+}
+
+function showStudyNotes(grade) {
+  if (!grade || app.querySelector(".explain")) return;
+  const box = el("section", "explain");
+  const body = el("div", "explain-body");
+  appendStudyNotes(body, grade);
+  body.append(el("p", "copy-text", grade.evidence));
+  const link = el("a", null, grade.evidence_url);
+  link.href = referenceUrl(grade.evidence_url, grade.evidence);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  body.append(link);
+  box.append(body);
   const actions = app.querySelector(".actions");
   if (actions) app.insertBefore(box, actions);
   else app.append(box);
@@ -948,7 +960,7 @@ function startExam() {
     });
     app.append(list);
     const body = el("div", "explain-body");
-    body.append(el("p", "part-label", "Question explanation"), el("p", null, question.explanation));
+    appendStudyNotes(body, question);
     const link = document.createElement("a");
     link.href = referenceUrl(question.evidence_url, question.evidence);
     link.target = "_blank";

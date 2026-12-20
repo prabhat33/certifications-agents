@@ -60,6 +60,10 @@ Write `executions/out/quiz.json`. Do not print the questions in chat.
 - Use the short service name (Amazon SNS).
 - `confidence` is `high` only when the evidence sentence states the deciding fact. Otherwise `medium` or `low`.
 - `confidence_note` says what the user should open and check.
+- `explanation` is a detailed note on the question and every option.
+- Every question has `testing`, `remember`, `takeaway`, `memory_trick`, `when_asked`, and `think_this`.
+- `when_asked` is the exam cue. `think_this` is what to think when that cue appears.
+- After the JSON is written, append each `memory_trick`, `takeaway`, and `when_asked` / `think_this` pair to `revision/notes.md`. Create `revision/` if it is missing. That folder is gitignored.
 
 ## Check, then open
 
@@ -90,6 +94,8 @@ Run that in the background. Read `QUIZ_URL`. Give the user that URL. Do not pass
    - Mark exactly `unscored` questions with `"scored": false`. Spread them across domains. Every other question is `"scored": true`. Do not mention unscored in the stem.
    - Each stem is a company scenario that states every requirement before the ask. Multiple-response stems include `Choose TWO` or `Choose THREE`, matching the number of correct options.
    - Each option is a complete design, not only a service name.
+   - Each question has a detailed `explanation`, plus `testing`, `remember`, `takeaway`, `memory_trick`, `when_asked`, and `think_this`.
+   - Append each `memory_trick`, `takeaway`, and `when_asked` / `think_this` pair to `revision/notes.md`.
 4. The plan's domain counts win over weak-task preference.
 5. Validate with `--count <N>` and `--sources executions/out/sources-exam.md`. Then serve `executions/out/exam.json`. The page hides answers until the user submits. Do not pass `--no-open`.
 
@@ -109,10 +115,19 @@ After it prints `OK`, reply in this shape only:
 Topic: <topic>
 Domain: <domain> · Task: <id>
 
-<plain English. Technical terms stay. The first use of a term says what it is.>
+<detailed plain English. Technical terms stay. The first use of a term says what it is.>
+
+What's the question testing: <one or two sentences>
+Remember for the exam: <one or two sentences>
+Important SAA-C03 exam takeaway: <one sentence>
+Quick exam memory trick: <one short line>
+When the exam asks this: <the cue>
+Think this: <what to choose or recall>
 
 Confidence: High|Medium|Low
 Why this confidence: <one sentence>
 Check: <url>
 Evidence: "<the same sentence>"
 ```
+
+Then append the takeaway, the memory trick, and the when-asked / think-this pair to `revision/notes.md`.

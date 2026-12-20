@@ -11,6 +11,8 @@ const ROOT = path.join(HERE, "..");
 const OUT_DIR = path.join(ROOT, "out");
 const SAVED_DIR = path.join(OUT_DIR, "saved");
 const WEAK_PATH = path.join(OUT_DIR, "weak-tasks.json");
+const REVISION_DIR = path.join(HERE, "..", "..", "revision");
+const REVISION_PATH = path.join(REVISION_DIR, "notes.md");
 const SET_ID = /^[a-z0-9-]{1,80}$/;
 const HOST = "127.0.0.1";
 const START_PORT = 8765;
@@ -88,6 +90,12 @@ function grade(quiz, payload) {
       why: option.why,
     })),
     explanation: question.explanation,
+    testing: question.testing,
+    remember: question.remember,
+    takeaway: question.takeaway,
+    memory_trick: question.memory_trick,
+    when_asked: question.when_asked,
+    think_this: question.think_this,
     confidence: question.confidence,
     confidence_note: question.confidence_note,
     evidence: question.evidence,
@@ -107,6 +115,12 @@ function revealQuestion(question, selectedIds) {
     answered,
     correct,
     explanation: question.explanation,
+    testing: question.testing,
+    remember: question.remember,
+    takeaway: question.takeaway,
+    memory_trick: question.memory_trick,
+    when_asked: question.when_asked,
+    think_this: question.think_this,
     evidence: question.evidence,
     evidence_url: question.evidence_url,
     options: question.options.map((option) => ({
@@ -193,6 +207,78 @@ function catalog() {
   })).sort((a, b) => a.topic.localeCompare(b.topic));
 }
 
+function noteLine(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+
+function sectionItems(text, heading, nextHeading) {
+  const start = text.indexOf(heading);
+  if (start < 0) return [];
+  const from = start + heading.length;
+  const end = nextHeading ? text.indexOf(nextHeading, from) : -1;
+  const block = end < 0 ? text.slice(from) : text.slice(from, end);
+  return block.split("\n").map((line) => line.trim()).filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
+}
+
+function appendRevision(questions) {
+  const tricks = [];
+  const takeaways = [];
+  const cues = [];
+  questions.forEach((question) => {
+    const trick = noteLine(question && question.memory_trick);
+    const takeaway = noteLine(question && question.takeaway);
+    const asked = noteLine(question && question.when_asked);
+    const think = noteLine(question && question.think_this);
+    if (trick) tricks.push(trick);
+    if (takeaway) takeaways.push(takeaway);
+    if (asked && think) cues.push(`When the exam asks ${asked}, think ${think}`);
+  });
+  if (!tricks.length && !takeaways.length && !cues.length) return;
+  fs.mkdirSync(REVISION_DIR, { recursive: true });
+  let current = "";
+  try {
+    current = fs.readFileSync(REVISION_PATH, "utf8");
+  } catch {
+    current = "";
+  }
+  const trickHeading = "## Quick exam memory tricks";
+  const takeawayHeading = "## Important SAA-C03 exam takeaways";
+  const cueHeading = "## When the exam asks this, think this";
+  const savedTricks = sectionItems(current, trickHeading, takeawayHeading);
+  const savedTakeaways = sectionItems(current, takeawayHeading, cueHeading);
+  const savedCues = sectionItems(current, cueHeading);
+  const merge = (saved, extra) => {
+    const seen = new Set(saved);
+    extra.forEach((item) => {
+      if (!seen.has(item)) {
+        saved.push(item);
+        seen.add(item);
+      }
+    });
+    return saved;
+  };
+  const nextTricks = merge(savedTricks, tricks);
+  const nextTakeaways = merge(savedTakeaways, takeaways);
+  const nextCues = merge(savedCues, cues);
+  const lines = [
+    "# SAA-C03 revision notes",
+    "",
+    trickHeading,
+    "",
+    ...nextTricks.map((item) => `- ${item}`),
+    "",
+    takeawayHeading,
+    "",
+    ...nextTakeaways.map((item) => `- ${item}`),
+    "",
+    cueHeading,
+    "",
+    ...nextCues.map((item) => `- ${item}`),
+    "",
+  ];
+  fs.writeFileSync(REVISION_PATH, lines.join("\n"));
+}
+
 function updateWeakTasks(setId, tasks) {
   const counts = {};
   tasks.forEach((task) => {
@@ -272,7 +358,10 @@ async function handle(req, res) {
         const quiz = quizzes.get(setId);
         if (!quiz) throw new Error("Unknown quiz.");
         if (quiz.mode === "exam") throw new Error("Submit the exam to see the result.");
-        send(res, 200, JSON.stringify(grade(quiz, payload)), "application/json");
+        const graded = grade(quiz, payload);
+        const question = quiz.questions.find((item) => item.id === payload.id);
+        if (question) appendRevision([question]);
+        send(res, 200, JSON.stringify(graded), "application/json");
         return;
       }
       if (url.pathname === "/submit") {
@@ -280,6 +369,7 @@ async function handle(req, res) {
         if (!quiz) throw new Error("Unknown quiz.");
         const report = submitExam(quiz, payload);
         updateWeakTasks(setId, report.missed);
+        appendRevision(quiz.questions);
         delete report.missed;
         send(res, 200, JSON.stringify(report), "application/json");
         return;

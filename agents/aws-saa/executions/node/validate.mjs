@@ -144,7 +144,19 @@ export function validate(quiz, sourcesText, expectCount) {
       const word = correctCount === 2 ? "Choose TWO" : "Choose THREE";
       if (typeof question.stem !== "string" || !question.stem.includes(word)) errors.push(`${prefix} stem must end the ask with ${word}.`);
     }
-    if (typeof question.explanation !== "string" || question.explanation.trim().length < 80) errors.push(`${prefix} explanation is too short.`);
+    if (typeof question.explanation !== "string" || question.explanation.trim().length < 160) errors.push(`${prefix} explanation is too short.`);
+    [
+      ["testing", "What's the question testing"],
+      ["remember", "Remember for the exam"],
+      ["takeaway", "Important SAA-C03 exam takeaway"],
+      ["memory_trick", "Quick exam memory trick"],
+      ["when_asked", "When the exam asks this"],
+      ["think_this", "Think this"],
+    ].forEach(([field, label]) => {
+      if (typeof question[field] !== "string" || question[field].trim().length < 40) {
+        errors.push(`${prefix} ${field} must give ${label}.`);
+      }
+    });
     if (!CONFIDENCE.has(question.confidence)) errors.push(`${prefix} confidence must be high, medium, or low.`);
     if (typeof question.confidence_note !== "string" || question.confidence_note.trim().length < 20) {
       errors.push(`${prefix} confidence_note must tell the user what to check.`);

@@ -23,7 +23,13 @@ Write `executions/out/quiz.json` in this shape. Field names are exact.
           "why": "A private subnet has no inbound route from the internet. A NAT gateway lets those instances open outbound connections."
         }
       ],
-      "explanation": "The instances need to start outbound downloads and must not be reachable from the internet. A private subnet plus a NAT gateway does both. A public subnet would give them inbound reachability.",
+      "explanation": "The instances need to start outbound downloads and must not be reachable from the internet. A private subnet plus a NAT gateway does both. A public subnet would give them inbound reachability. A NAT gateway is a managed outbound path. The instances stay private because the subnet has no inbound internet route.",
+      "testing": "This question tests private subnet design and outbound internet access without inbound exposure.",
+      "remember": "A private subnet has no inbound route from the internet. Use a NAT gateway when those instances must start outbound connections.",
+      "takeaway": "Private instances that must download from the internet stay in a private subnet and use a NAT gateway for outbound traffic.",
+      "memory_trick": "Private in, NAT out: no public inbound path, NAT for the download.",
+      "when_asked": "private instances must download patches and must not accept inbound internet connections",
+      "think_this": "a private subnet plus a NAT gateway for outbound traffic",
       "confidence": "high",
       "confidence_note": "The evidence sentence is from the fetched VPC page. Open that page and confirm the NAT gateway behavior before you rely on it.",
       "evidence": "paste one sentence copied from the sources file",
@@ -46,7 +52,14 @@ The example above is the field pattern. It is not a quiz. Do not serve it.
 - `selection` `single`: options A–D, exactly one `correct: true`.
 - `selection` `multiple`: options A–E or A–F, two or three `correct: true`.
 - Every option has its own `why`. Say why it meets the stem or which requirement it breaks.
-- `explanation` uses plain English and keeps the technical terms. Say why the correct options work and why the wrong ones do not.
+- `explanation` is a detailed plain-English note on the question and every option. Keep the technical terms. Say why the correct options work and why the wrong ones do not. At least 160 characters.
+- `testing` says what the question is testing.
+- `remember` says what to remember for the exam.
+- `takeaway` is the important SAA-C03 exam takeaway.
+- `memory_trick` is a quick exam memory trick.
+- `when_asked` is the exam cue: when the exam asks this.
+- `think_this` is what to think when that cue appears.
+- Each of `testing`, `remember`, `takeaway`, `memory_trick`, `when_asked`, and `think_this` is at least 40 characters.
 - `evidence` is copied from the sources file. Do not paraphrase it. At least 30 characters.
 - `evidence_url` is one of `sources`, and that URL is in the sources file.
 - `confidence` is `high`, `medium`, or `low`.
@@ -80,3 +93,4 @@ If you cannot copy a supporting sentence, do not write the question.
 - Run `sh executions/run plan --count <N>` and match its domain counts, task coverage, and `unscored` count.
 - A multiple-response stem contains `Choose TWO` or `Choose THREE`.
 - The stem is a company scenario of at least 200 characters. Each option is a complete design of at least 40 characters.
+- After the JSON is written, append each `memory_trick`, `takeaway`, and `when_asked` / `think_this` pair to `revision/notes.md`. That folder is gitignored.
